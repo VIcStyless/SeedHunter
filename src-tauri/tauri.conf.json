@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SeedHunter",
+  "version": "1.0.0",
+  "identifier": "io.github.vicstyless.seedhunter",
+  "build": {
+    "frontendDist": "../web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "SeedHunter",
+        "width": 1320,
+        "height": 840,
+        "minWidth": 900,
+        "minHeight": 620,
+        "center": true,
+        "backgroundColor": "#0b0910"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "appimage", "deb", "rpm"],
+    "category": "Utility",
+    "shortDescription": "Localizador de semillas para The Binding of Isaac: Repentance+",
+    "longDescription": "Escanea semillas con el propio juego (mediante un mod) y busca en cuáles salen los objetos que quieres, en qué piso y en qué sala.",
+    "copyright": "© 2026 VicStyles · GPL-3.0-or-later",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": { "installMode": "currentUser" }
+    }
+  }
+}

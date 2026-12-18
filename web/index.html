@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="SeedHunter: busca semillas de The Binding of Isaac: Repentance+ por los objetos que contienen, escaneadas con el propio juego.">
+  <title>SeedHunter</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="grid"></div>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffc56b"/></linearGradient></defs>
+        <circle cx="32" cy="32" r="26" fill="none" stroke="url(#lg)" stroke-width="4" stroke-dasharray="20 7.2"/>
+        <path d="M32 17c-7 8-9 14-9 19a9 9 0 0 0 18 0c0-5-2-11-9-19z" fill="url(#lg)"/>
+        <circle cx="32" cy="36" r="3" fill="#120f18"/>
+      </svg>
+      <div>
+        <strong>SeedHunter</strong>
+        <small>Localizador de semillas · Repentance+</small>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="status" id="status" title="">
+        <span class="dot"></span><span id="statusText">Iniciando…</span>
+      </div>
+      <button class="btn ghost" id="btnSettings">
+        <svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>
+        <span>Conexión y datos</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel search-panel" aria-label="Búsqueda">
+      <div class="section">
+        <h2><span class="num">1</span>Modo de juego</h2>
+        <div class="segmented" id="modeSeg" role="radiogroup">
+          <button data-v="0" role="radio">Normal</button>
+          <button data-v="1" role="radio">Difícil</button>
+          <button data-v="2" role="radio">Greed</button>
+          <button data-v="3" role="radio">Greedier</button>
+          <span class="thumb"></span>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2><span class="num">2</span>Objetos que buscas</h2>
+        <div class="picker">
+          <svg class="picker-ico" viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+          <input id="itemInput" autocomplete="off" spellcheck="false" placeholder="Nombre del objeto o ID (p. ej. 118)…">
+          <ul id="suggest" class="suggest" role="listbox"></ul>
+        </div>
+        <p class="hint" id="catalogHint"></p>
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <span class="row-label">Deben salir</span>
+          <div class="segmented small" id="matchSeg" role="radiogroup">
+            <button data-v="all" role="radio">Todos</button>
+            <button data-v="any" role="radio">Alguno</button>
+            <span class="thumb"></span>
+          </div>
+        </div>
+        <div class="row">
+          <span class="row-label">Personaje</span>
+          <select id="charSel" class="select"><option value="">Cualquiera</option></select>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2><span class="num">3</span>Escanear en el juego</h2>
+        <div class="field">
+          <label for="total">Semillas por tanda <output id="totalOut"></output></label>
+          <input type="range" id="total" min="0" max="8" step="1">
+        </div>
+        <div class="field">
+          <label for="depth">Pisos a revisar <output id="depthOut"></output></label>
+          <input type="range" id="depth" min="1" max="8" step="1">
+        </div>
+        <div class="field">
+          <label>Salas que visita el mod</label>
+          <div class="pills" id="roomPills"></div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="stopOnHit">
+          <span class="track"><span class="knob"></span></span>
+          <span>Parar y cargar la semilla al encontrar una</span>
+        </label>
+
+        <button class="cta" id="btnScan">
+          <span class="cta-glow"></span>
+          <svg class="cta-ico play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>
+          <svg class="cta-ico stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          <span class="cta-label">Escanear en el juego</span>
+        </button>
+
+        <div class="progress" id="progress">
+          <svg class="ring" viewBox="0 0 44 44">
+            <circle class="ring-bg" cx="22" cy="22" r="19"/>
+            <circle class="ring-fg" id="ringFg" cx="22" cy="22" r="19"/>
+          </svg>
+          <div class="progress-txt">
+            <div><b id="pDone">0</b><span id="pTotal"> / 0</span> semillas</div>
+            <div class="muted"><span id="pHits">0</span> coincidencias · <span id="pRate">–</span></div>
+            <div class="muted small" id="pSeed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel results-panel" aria-label="Resultados">
+      <div class="results-head">
+        <div>
+          <h2 id="resTitle">Resultados</h2>
+          <p class="muted" id="resSub"></p>
+        </div>
+        <select id="sortSel" class="select">
+          <option value="best">Primero los más tempranos</option>
+          <option value="new">Primero los más recientes</option>
+        </select>
+      </div>
+      <div id="results" class="results"></div>
+    </section>
+  </main>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-label="Conexión y datos">
+    <div class="drawer-head">
+      <h2>Conexión y datos</h2>
+      <button class="btn ghost icon" id="btnCloseDrawer" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="drawerBody"></div>
+  </aside>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/backend-web.js"></script>
+  <script src="js/backend-desktop.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
