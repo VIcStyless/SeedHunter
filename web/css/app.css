@@ -385,3 +385,22 @@ code { font-family: var(--mono); font-size: 12px; background: rgba(0, 0, 0, 0.35
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 .dsec code, .hint code, .toast code { word-break: break-all; white-space: normal; }
+
+/* ---------- vista "solo semillas" ---------- */
+.results-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.switch.compact { margin: 0; font-size: 13px; color: var(--muted); }
+.results.seeds-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-content: start; gap: 10px; }
+.results.seeds-view .empty-state, .results.seeds-view .more { grid-column: 1 / -1; }
+.seedrow {
+  display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line);
+  animation: cardIn 0.45s var(--ease) both; animation-delay: calc(var(--i, 0) * 25ms);
+  transition: border-color 0.25s, transform 0.25s var(--ease);
+}
+.seedrow:hover { border-color: var(--line-2); transform: translateY(-2px); }
+.seedrow.fresh { border-color: rgba(79, 227, 160, 0.45); }
+.seedrow .seed { font-size: 16px; }
+.seedrow .meta { flex: 1; min-width: 0; font-size: 11.5px; color: var(--muted); line-height: 1.25; overflow: hidden; }
+.seedrow .meta b { color: var(--good); font-weight: 600; }
+.badge.full { color: var(--good); border-color: rgba(79, 227, 160, 0.3); }
+.badge.part { color: var(--accent-2); border-color: rgba(255, 197, 107, 0.3); }

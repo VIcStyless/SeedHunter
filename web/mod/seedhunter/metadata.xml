@@ -3,6 +3,6 @@
     <name>SeedHunter</name>
     <directory>seedhunter</directory>
     <description>Companion mod for the SeedHunter app. Scans seeds inside the game, records the collectibles in every floor's item rooms and writes them to log.txt. Controlled from the SeedHunter desktop/web app or with F7.</description>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <visibility>Public</visibility>
 </metadata>

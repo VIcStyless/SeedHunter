@@ -33,6 +33,17 @@ Nadie ha publicado el algoritmo con el que el juego genera pisos y objetos, así
 Los resultados son los que da el juego real, con tus desbloqueos y tu personaje. La base de datos crece
 con cada tanda y cualquier búsqueda nueva se resuelve sobre todo lo que ya has escaneado.
 
+### Partidas al 100%
+
+Los objetos que pueden salir dependen de lo que tengas desbloqueado. Por eso el mod anota en cada semilla
+cuántos logros tenía el archivo con el que se escaneó (Repentance+ tiene 637):
+
+- **Solo 100%** (arriba a la derecha de los resultados) muestra solo las semillas escaneadas con un
+  archivo con todo desbloqueado, que son las que te saldrán igual a ti en una partida al 100%.
+- Con ese interruptor activado, el mod se niega a escanear si la partida abierta no está al 100%.
+- La vista **Semillas** muestra solo el código, en qué piso sale lo que buscas y el botón ▶ para cargarla
+  en el juego. **Detalles** enseña todos los pisos y salas.
+
 > **Velocidad:** el juego solo puede generar una partida a la vez y cada piso extra requiere una
 > transición. Cuenta con unas pocas semillas por segundo si solo revisas el piso 1, y menos si revisas
 > más pisos. Déjalo escaneando en segundo plano: todo queda guardado.

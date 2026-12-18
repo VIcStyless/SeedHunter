@@ -172,6 +172,7 @@
       if (!this.alive[idx]) continue;
       var r = this.records[idx];
       if (q.character && r.c !== q.character) continue;
+      if (q.fullOnly && !(r.ut && r.u >= r.ut)) continue;
       var score = 0, found = 0;
       for (var w = 0; w < items.length; w++) {
         var h = firstHit(r, items[w]);

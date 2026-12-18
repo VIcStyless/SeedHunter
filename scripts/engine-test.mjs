@@ -25,6 +25,13 @@ assert(e.search({ mode: 1, items: [{ id: 20 }] }).matches === 2, "sin duplicados
 assert(e.search({ mode: 1, items: [{ id: 99 }] }).matches === 1, "sustitución");
 assert(e.exportText().trim().split("\n").length === 3, "exportar");
 assert(e.addText('[INFO] - Lua Debug: [SH]R{"s":"DDDD DDDD","d":0,"c":"Cain","f":[]}\n') === 1, "leer log");
+const f100 = new Engine();
+f100.add({ s: "FULL FULL", d: 0, c: "Isaac", u: 637, ut: 637, f: [{ n: 1, r: [{ k: 4, i: [5] }] }] });
+f100.add({ s: "HALF HALF", d: 0, c: "Isaac", u: 300, ut: 637, f: [{ n: 1, r: [{ k: 4, i: [5] }] }] });
+f100.add({ s: "NONE NONE", d: 0, c: "Isaac", f: [{ n: 1, r: [{ k: 4, i: [5] }] }] });
+const full = f100.search({ mode: 0, fullOnly: true, items: [{ id: 5 }] });
+assert(full.matches === 1 && full.results[0].s === "FULL FULL", "solo 100%");
+assert(f100.search({ mode: 0, items: [{ id: 5 }] }).matches === 3, "sin filtro 100%");
 console.log("Exactitud: OK");
 
 // Rendimiento.

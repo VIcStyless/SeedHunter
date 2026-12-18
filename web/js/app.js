@@ -20,7 +20,7 @@
 
   var state = Object.assign({
     mode: 1, items: [], match: "all", character: "", totalIdx: 2, depth: 2,
-    rooms: ROOM_ORDER.slice(), stopOnHit: false, sort: "best",
+    rooms: ROOM_ORDER.slice(), stopOnHit: false, sort: "best", view: "seeds", fullOnly: false,
   }, loadUI());
 
   var catalog = new Map();      // id -> { n, q, t }
@@ -314,6 +314,7 @@
       mode: state.mode,
       match: state.match,
       character: state.character || undefined,
+      fullOnly: !!state.fullOnly,
       sort: state.sort,
       limit: limit,
       items: state.items.map(function (w) {
@@ -341,7 +342,8 @@
   var cardCache = new Map();
   function renderResults(q, res) {
     var box = $("#results");
-    var sig = JSON.stringify([q.mode, q.match, q.items, q.character, q.sort]);
+    var sig = JSON.stringify([q.mode, q.match, q.items, q.character, q.sort, q.fullOnly, state.view]);
+    box.classList.toggle("seeds-view", state.view === "seeds" && q.items.length > 0);
     if (sig !== searchSig) { cardCache.clear(); box.innerHTML = ""; searchSig = sig; }
     var total = stats.count[q.mode] || 0;
     var totalAll = stats.count.reduce(function (a, b) { return a + b; }, 0);
@@ -378,7 +380,7 @@
       var key = window.SHEngine.keyOf(r) + "|" + r.f.length;
       var el = cardCache.get(key);
       if (!el) {
-        el = card(r, wanted, q);
+        el = state.view === "seeds" ? seedRow(r, q) : card(r, wanted, q);
         el.style.setProperty("--i", Math.min(i, 14));
         el.addEventListener("animationend", function () { el.style.animation = "none"; }, { once: true });
       }
@@ -398,6 +400,28 @@
     }
   }
 
+  function unlockBadge(r) {
+    if (!r.ut) return "";
+    return r.u >= r.ut ? '<span class="badge full">100%</span>' : '<span class="badge part" title="Logros desbloqueados al escanear">' + r.u + "/" + r.ut + "</span>";
+  }
+
+  /* Vista compacta: solo el código, dónde sale lo buscado y los botones. */
+  function seedRow(r, q) {
+    var el = document.createElement("div");
+    el.className = "seedrow";
+    var where = q.items.map(function (w) {
+      var n = window.SHEngine.firstHit(r, w);
+      return n ? "piso " + n : null;
+    }).filter(Boolean);
+    var full = r.ut && r.u >= r.ut;
+    el.innerHTML =
+      '<button class="seed" data-copy="' + esc(r.s) + '" title="Copiar semilla"><span>' + esc(r.s) + "</span>" + ICON_COPY + "</button>" +
+      '<span class="meta">' + esc(r.c) + (r.ut ? " · " + (full ? "<b>100%</b>" : r.u + "/" + r.ut) : "") +
+      "<br>" + (where.length ? "en el " + esc(where.join(" y ")) : "") + "</span>" +
+      '<button class="btn sm primary" data-test="' + esc(r.s) + '" data-mode="' + r.d + '" title="Cargar en el juego">' + ICON_PLAY + "</button>";
+    return el;
+  }
+
   function card(r, wanted, q) {
     var el = document.createElement("article");
     el.className = "card";
@@ -407,7 +431,7 @@
       "</span>" + ICON_COPY + "</button>" +
       '<span class="badge">' + esc(r.c) + "</span>" +
       '<span class="badge">' + MODES[r.d] + "</span>" +
-      '<span class="badge">pisos 1–' + depth + "</span>" +
+      '<span class="badge">pisos 1–' + depth + "</span>" + unlockBadge(r) +
       '<span class="spacer"></span>' +
       '<button class="btn sm primary" data-test="' + esc(r.s) + '" data-mode="' + r.d + '">' + ICON_PLAY + "Probar</button></div>" +
       '<div class="floors">';
@@ -517,7 +541,8 @@
     scan.times.push(now);
     while (scan.times.length && now - scan.times[0] > 60000) scan.times.shift();
     var q = queryObj();
-    if (r.d === q.mode && q.items.length && (!q.character || q.character === r.c) && matches(r, q)) {
+    if (r.d === q.mode && q.items.length && (!q.character || q.character === r.c) &&
+        (!q.fullOnly || (r.ut && r.u >= r.ut)) && matches(r, q)) {
       scan.hits++;
       fresh.add(r.s);
       toast("✦ Nueva semilla: <b style=\"font-family:var(--mono)\">" + esc(r.s) + "</b> tiene lo que buscas", "ok", 5200);
@@ -547,6 +572,7 @@
       scan.pendingSince = 0;
       setRunning(false);
       if (o.reason === "mode") toast("El juego está en <b>" + MODES[o.have] + "</b>: empieza una partida en <b>" + MODES[o.want] + "</b> para escanear ese modo.", "err", 7000);
+      else if (o.reason === "unlocks") toast("Tu partida tiene <b>" + o.u + "/" + o.ut + "</b> logros. Con «Solo 100%» activado el mod solo escanea con un archivo al 100%.", "err", 8000);
       else if (o.reason === "challenge") toast("Sal del desafío y empieza una partida normal para escanear.", "err", 6000);
     }
     renderProgress();
@@ -620,7 +646,8 @@
       txt.textContent = "Escaneando · " + scan.done.toLocaleString("es") + " semillas";
     } else if (live && lastBeat) {
       el.classList.add("ok");
-      txt.textContent = "Juego conectado · " + MODES[lastBeat.d] + " · " + lastBeat.c;
+      txt.textContent = "Juego conectado · " + MODES[lastBeat.d] + " · " + lastBeat.c +
+        (lastBeat.ut && lastBeat.u != null ? " · " + (lastBeat.u >= lastBeat.ut ? "100%" : lastBeat.u + "/" + lastBeat.ut + " logros") : "");
     } else if (logInfo.found) {
       el.classList.add("idle");
       txt.textContent = logInfo.live === false ? "log.txt importado (sin directo)" : "Esperando al juego";
@@ -643,6 +670,7 @@
       maxStage: state.depth,
       rooms: state.rooms.slice(),
       stopOnHit: !!state.stopOnHit,
+      fullOnly: !!state.fullOnly,
       query: { match: q.match, items: q.items },
     };
   }
@@ -842,6 +870,10 @@
       renderChips();
       search(true);
     });
+    var viewSeg = segmented($("#viewSeg"), state.view, function (v) { state.view = v; saveUI(); search(true); });
+    $("#fullOnly").checked = !!state.fullOnly;
+    $("#fullOnly").addEventListener("change", function (e) { state.fullOnly = e.target.checked; saveUI(); search(true); });
+    window.addEventListener("load", function () { viewSeg.place(); });
     var matchSeg = segmented($("#matchSeg"), state.match, function (v) { state.match = v; saveUI(); search(true); });
     window.addEventListener("load", function () { modeSeg.place(); matchSeg.place(); });
 

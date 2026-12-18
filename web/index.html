@@ -122,10 +122,22 @@
           <h2 id="resTitle">Resultados</h2>
           <p class="muted" id="resSub"></p>
         </div>
-        <select id="sortSel" class="select">
-          <option value="best">Primero los más tempranos</option>
-          <option value="new">Primero los más recientes</option>
-        </select>
+        <div class="results-tools">
+          <label class="switch compact" title="Solo semillas escaneadas con una partida con todos los logros">
+            <input type="checkbox" id="fullOnly">
+            <span class="track"><span class="knob"></span></span>
+            <span>Solo 100%</span>
+          </label>
+          <div class="segmented small" id="viewSeg" role="radiogroup">
+            <button data-v="seeds" role="radio">Semillas</button>
+            <button data-v="detail" role="radio">Detalles</button>
+            <span class="thumb"></span>
+          </div>
+          <select id="sortSel" class="select">
+            <option value="best">Primero los más tempranos</option>
+            <option value="new">Primero los más recientes</option>
+          </select>
+        </div>
       </div>
       <div id="results" class="results"></div>
     </section>

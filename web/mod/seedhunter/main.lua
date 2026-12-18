@@ -13,9 +13,11 @@ local mod = RegisterMod("SeedHunter", 1)
 local json = require("json")
 local game = Game()
 
-local VERSION = "1.0.0"
+local VERSION = "1.1.0"
 local TAG = "[SH]"
 local CMD_MAX_AGE = 600 -- seconds a command sent by the app stays valid
+-- Repentance+ has 637 achievements; a save with all of them is "100%".
+local ACH_TOTAL = 637
 
 -- RoomType values that can hold collectibles before anything is fought.
 local DEFAULT_ROOMS = { 2, 4, 7, 8, 10, 12, 24 }
@@ -89,6 +91,20 @@ end
 local function stageLimit()
   if game:IsGreedMode() then return 6 end
   return 8
+end
+
+-- Achievements unlocked in the current save (nil if the API is missing).
+-- Item pools depend on them, so every record says what save it came from.
+local function unlockedCount()
+  if not Isaac.GetPersistentGameData then return nil end
+  local ok, pgd = pcall(Isaac.GetPersistentGameData)
+  if not ok or not pgd then return nil end
+  local n = 0
+  for id = 1, ACH_TOTAL do
+    local ok2, u = pcall(pgd.Unlocked, pgd, id)
+    if ok2 and u then n = n + 1 end
+  end
+  return n
 end
 
 ------------------------------------------------------------------------------
@@ -195,6 +211,8 @@ local function startSeed(seedStr)
     d = game.Difficulty,
     c = playerName(),
     m = S.scan.maxStage,
+    u = S.unlocked,
+    ut = S.unlocked and ACH_TOTAL or nil,
     f = {},
   }
   setPhase("await_level", 2)
@@ -231,6 +249,12 @@ local function startScan(scan)
   local base = (Random() ~ ((now() or 0) * 2654435761)) & 0xFFFFFFFF
   if base == 0 then base = 0x9E3779B9 end
   S.rng:SetSeed(base, 35)
+  S.unlocked = unlockedCount()
+  if scan.fullOnly and S.unlocked and S.unlocked < ACH_TOTAL then
+    flash("SeedHunter: esta partida no esta al 100% (" .. S.unlocked .. "/" .. ACH_TOTAL .. " logros)", 420)
+    emit("S", { state = "error", reason = "unlocks", u = S.unlocked, ut = ACH_TOTAL })
+    return
+  end
   S.running = true
   S.startedAt = Isaac.GetFrameCount()
   emit("S", { state = "start", total = scan.total, maxStage = scan.maxStage, d = game.Difficulty, c = playerName() })
@@ -434,7 +458,8 @@ mod:AddCallback(ModCallbacks.MC_POST_GAME_STARTED, function()
     mod:SaveData(json.encode({ hello = VERSION }))
   end
   if not S.catalogSent then sendCatalog() end
-  emit("H", { v = VERSION, d = game.Difficulty, c = playerName(), run = S.running })
+  S.unlocked = unlockedCount()
+  emit("H", { v = VERSION, d = game.Difficulty, c = playerName(), run = S.running, u = S.unlocked, ut = ACH_TOTAL })
 end)
 
 mod:AddCallback(ModCallbacks.MC_POST_NEW_LEVEL, function()
@@ -452,7 +477,7 @@ mod:AddCallback(ModCallbacks.MC_POST_UPDATE, function()
   S.beatTimer = S.beatTimer + 1
   if S.beatTimer >= 300 then
     S.beatTimer = 0
-    emit("H", { v = VERSION, d = game.Difficulty, c = playerName(), run = S.running, done = S.done, hits = S.hits })
+    emit("H", { v = VERSION, d = game.Difficulty, c = playerName(), run = S.running, done = S.done, hits = S.hits, u = S.unlocked, ut = ACH_TOTAL })
   end
   if S.running then scanUpdate() end
 end)

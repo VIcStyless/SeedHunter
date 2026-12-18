@@ -1,6 +1,6 @@
 [package]
 name = "seedhunter"
-version = "1.0.0"
+version = "1.1.0"
 description = "SeedHunter: localizador de semillas para The Binding of Isaac: Repentance+"
 authors = ["VicStyles"]
 license = "GPL-3.0-or-later"
